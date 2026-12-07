@@ -1,12 +1,13 @@
-using Domain.Entities;
+using Application.DTOs;
 
-namespace Application.Interfaces;
-
-public interface IPaymentService
+namespace Application.Interfaces
 {
-    Task<Payment?> GetByIdAsync(int id);
-    Task<IEnumerable<Payment>> GetAllAsync();
-    Task<Payment> CreateAsync(Payment payment);
-    Task<Payment> UpdateAsync(Payment payment);
-    Task DeleteAsync(int id);
+    public interface IPaymentService
+    {
+        Task<PaymentResponse?> GetByIdAsync(int id);
+        Task<IEnumerable<PaymentResponse>> GetAllAsync();
+        Task<PaymentResponse> CreateAsync(CreatePaymentRequest request);
+        Task<PaymentResponse> UpdateAsync(UpdatePaymentRequest request);
+        Task DeleteAsync(int id);
+    }
 }
