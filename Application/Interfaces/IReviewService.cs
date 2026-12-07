@@ -1,12 +1,12 @@
-using Domain.Entities;
+using Application.DTOs;
 
 namespace Application.Interfaces;
 
 public interface IReviewService
 {
-    Task<Review?> GetByIdAsync(int id);
-    Task<IEnumerable<Review>> GetAllAsync();
-    Task<Review> CreateAsync(Review review);
-    Task<Review> UpdateAsync(Review review);
+    Task<ReviewResponse?> GetByIdAsync(int id);
+    Task<IEnumerable<ReviewResponse>> GetAllAsync();
+    Task<ReviewResponse> CreateAsync(CreateReviewRequest request);
+    Task<ReviewResponse> UpdateAsync(UpdateReviewRequest request);
     Task DeleteAsync(int id);
 }
