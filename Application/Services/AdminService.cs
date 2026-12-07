@@ -1,6 +1,8 @@
-using Domain.Entities;
-using Domain.Repositories;
+
+using Application.DTOs;
 using Application.Interfaces;
+using Application.Mappings;
+using Domain.Repositories;
 
 namespace Application.Services;
 
@@ -13,26 +15,42 @@ public class AdminService : IAdminService
         _repository = repository;
     }
 
-    public async Task<Admin?> GetByIdAsync(int id)
+    public async Task<AdminResponse?> GetByIdAsync(int id)
     {
-        return await _repository.GetByIdAsync(id);
+        var admin = await _repository.GetByIdAsync(id);
+
+        return admin?.ToResponse();
     }
 
-    public async Task<IEnumerable<Admin>> GetAllAsync()
+    public async Task<IEnumerable<AdminResponse>> GetAllAsync()
     {
-        return await _repository.GetAllAsync();
+        var admins = await _repository.GetAllAsync();
+
+        return admins.Select(admin => admin.ToResponse());
     }
 
-    public async Task<Admin> CreateAsync(Admin admin)
+    public async Task<AdminResponse> CreateAsync(CreateAdminRequest request)
     {
+        var admin = request.ToEntity();
+
         await _repository.AddAsync(admin);
-        return admin;
+
+        return admin.ToResponse();
     }
 
-    public async Task<Admin> UpdateAsync(Admin admin)
+    public async Task<AdminResponse> UpdateAsync(UpdateAdminRequest request)
     {
+        var admin = await _repository.GetByIdAsync(request.Id);
+
+        if (admin == null)
+            throw new KeyNotFoundException(
+                $"Admin with ID {request.Id} was not found.");
+
+        admin.UpdateEntity(request);
+
         await _repository.UpdateAsync(admin);
-        return admin;
+
+        return admin.ToResponse();
     }
 
     public async Task DeleteAsync(int id)
