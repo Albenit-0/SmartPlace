@@ -1,12 +1,13 @@
-using Domain.Entities;
+
+using Application.DTOs;
 
 namespace Application.Interfaces;
 
 public interface IPersonService
 {
-    Task<Person?> GetByIdAsync(int id);
-    Task<IEnumerable<Person>> GetAllAsync();
-    Task<Person> CreateAsync(Person person);
-    Task<Person> UpdateAsync(Person person);
+    Task<PersonResponse?> GetByIdAsync(int id);
+    Task<IEnumerable<PersonResponse>> GetAllAsync();
+    Task<PersonResponse> CreateAsync(CreatePersonRequest request);
+    Task<PersonResponse> UpdateAsync(UpdatePersonRequest request);
     Task DeleteAsync(int id);
 }

@@ -1,6 +1,8 @@
-using Domain.Entities;
-using Domain.Repositories;
+
+using Application.DTOs;
 using Application.Interfaces;
+using Application.Mappings;
+using Domain.Repositories;
 
 namespace Application.Services;
 
@@ -13,26 +15,42 @@ public class PersonService : IPersonService
         _repository = repository;
     }
 
-    public async Task<Person?> GetByIdAsync(int id)
+    public async Task<PersonResponse?> GetByIdAsync(int id)
     {
-        return await _repository.GetByIdAsync(id);
+        var person = await _repository.GetByIdAsync(id);
+
+        return person?.ToResponse();
     }
 
-    public async Task<IEnumerable<Person>> GetAllAsync()
+    public async Task<IEnumerable<PersonResponse>> GetAllAsync()
     {
-        return await _repository.GetAllAsync();
+        var persons = await _repository.GetAllAsync();
+
+        return persons.Select(person => person.ToResponse());
     }
 
-    public async Task<Person> CreateAsync(Person person)
+    public async Task<PersonResponse> CreateAsync(CreatePersonRequest request)
     {
+        var person = request.ToEntity();
+
         await _repository.AddAsync(person);
-        return person;
+
+        return person.ToResponse();
     }
 
-    public async Task<Person> UpdateAsync(Person person)
+    public async Task<PersonResponse> UpdateAsync(UpdatePersonRequest request)
     {
+        var person = await _repository.GetByIdAsync(request.Id);
+
+        if (person == null)
+            throw new KeyNotFoundException(
+                $"Person with ID {request.Id} was not found.");
+
+        person.UpdateEntity(request);
+
         await _repository.UpdateAsync(person);
-        return person;
+
+        return person.ToResponse();
     }
 
     public async Task DeleteAsync(int id)
