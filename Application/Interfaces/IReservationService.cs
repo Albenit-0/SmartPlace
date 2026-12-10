@@ -1,12 +1,12 @@
-using Domain.Entities;
+using Application.DTOs;
 
 namespace Application.Interfaces;
 
 public interface IReservationService
 {
-    Task<Reservation?> GetByIdAsync(int id);
-    Task<IEnumerable<Reservation>> GetAllAsync();
-    Task<Reservation> CreateAsync(Reservation reservation);
-    Task<Reservation> UpdateAsync(Reservation reservation);
+    Task<ReservationResponse?> GetByIdAsync(int id);
+    Task<IEnumerable<ReservationResponse>> GetAllAsync();
+    Task<ReservationResponse> CreateAsync(CreateReservationRequest request);
+    Task<ReservationResponse?> UpdateAsync(int id, UpdateReservationRequest request);
     Task DeleteAsync(int id);
 }
