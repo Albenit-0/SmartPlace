@@ -1,6 +1,7 @@
-using Domain.Entities;
-using Domain.Repositories;
+using Application.DTOs;
 using Application.Interfaces;
+using Application.Mappings;
+using Domain.Repositories;
 
 namespace Application.Services;
 
@@ -13,26 +14,36 @@ public class LocationService : ILocationService
         _repository = repository;
     }
 
-    public async Task<Location?> GetByIdAsync(int id)
+    public async Task<LocationResponse?> GetByIdAsync(int id)
     {
-        return await _repository.GetByIdAsync(id);
+        var location = await _repository.GetByIdAsync(id);
+        return location?.ToResponse();
     }
 
-    public async Task<IEnumerable<Location>> GetAllAsync()
+    public async Task<IEnumerable<LocationResponse>> GetAllAsync()
     {
-        return await _repository.GetAllAsync();
+        var locations = await _repository.GetAllAsync();
+        return locations.Select(l => l.ToResponse());
     }
 
-    public async Task<Location> CreateAsync(Location location)
+    public async Task<LocationResponse> CreateAsync(CreateLocationRequest request)
     {
+        var location = request.ToEntity();
         await _repository.AddAsync(location);
-        return location;
+        return location.ToResponse();
     }
 
-    public async Task<Location> UpdateAsync(Location location)
+    public async Task<LocationResponse?> UpdateAsync(int id, UpdateLocationRequest request)
     {
-        await _repository.UpdateAsync(location);
-        return location;
+        var existing = await _repository.GetByIdAsync(id);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        existing.UpdateEntity(request);
+        await _repository.UpdateAsync(existing);
+        return existing.ToResponse();
     }
 
     public async Task DeleteAsync(int id)
