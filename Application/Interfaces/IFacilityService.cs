@@ -1,12 +1,12 @@
-using Domain.Entities;
+using Application.DTOs;
 
-namespace Application.Interfaces;
+namespace Application.Services;
 
 public interface IFacilityService
 {
-    Task<Facility?> GetByIdAsync(int id);
-    Task<IEnumerable<Facility>> GetAllAsync();
-    Task<Facility> CreateAsync(Facility facility);
-    Task<Facility> UpdateAsync(Facility facility);
+    Task<FacilityResponse?> GetByIdAsync(int id);
+    Task<IEnumerable<FacilityResponse>> GetAllAsync();
+    Task<FacilityResponse> CreateAsync(CreateFacilityRequest request);
+    Task<FacilityResponse?> UpdateAsync(int id, UpdateFacilityRequest request);
     Task DeleteAsync(int id);
 }
