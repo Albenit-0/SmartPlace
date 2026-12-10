@@ -1,12 +1,12 @@
-using Domain.Entities;
+using Application.DTOs;
 
 namespace Application.Interfaces;
 
 public interface IWorkspaceTypeService
 {
-    Task<WorkspaceType?> GetByIdAsync(int id);
-    Task<IEnumerable<WorkspaceType>> GetAllAsync();
-    Task<WorkspaceType> CreateAsync(WorkspaceType workspaceType);
-    Task<WorkspaceType> UpdateAsync(WorkspaceType workspaceType);
+    Task<WorkspaceTypeResponse?> GetByIdAsync(int id);
+    Task<IEnumerable<WorkspaceTypeResponse>> GetAllAsync();
+    Task<WorkspaceTypeResponse> CreateAsync(CreateWorkspaceTypeRequest request);
+    Task<WorkspaceTypeResponse?> UpdateAsync(int id, UpdateWorkspaceTypeRequest request);
     Task DeleteAsync(int id);
 }

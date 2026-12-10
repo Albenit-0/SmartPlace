@@ -1,6 +1,7 @@
-using Domain.Entities;
-using Domain.Repositories;
+using Application.DTOs;
 using Application.Interfaces;
+using Application.Mappings;
+using Domain.Repositories;
 
 namespace Application.Services;
 
@@ -13,26 +14,36 @@ public class WorkspaceService : IWorkspaceService
         _repository = repository;
     }
 
-    public async Task<Workspace?> GetByIdAsync(int id)
+    public async Task<WorkspaceResponse?> GetByIdAsync(int id)
     {
-        return await _repository.GetByIdAsync(id);
+        var workspace = await _repository.GetByIdAsync(id);
+        return workspace?.ToResponse();
     }
 
-    public async Task<IEnumerable<Workspace>> GetAllAsync()
+    public async Task<IEnumerable<WorkspaceResponse>> GetAllAsync()
     {
-        return await _repository.GetAllAsync();
+        var workspaces = await _repository.GetAllAsync();
+        return workspaces.Select(w => w.ToResponse());
     }
 
-    public async Task<Workspace> CreateAsync(Workspace workspace)
+    public async Task<WorkspaceResponse> CreateAsync(CreateWorkspaceRequest request)
     {
+        var workspace = request.ToEntity();
         await _repository.AddAsync(workspace);
-        return workspace;
+        return workspace.ToResponse();
     }
 
-    public async Task<Workspace> UpdateAsync(Workspace workspace)
+    public async Task<WorkspaceResponse?> UpdateAsync(int id, UpdateWorkspaceRequest request)
     {
-        await _repository.UpdateAsync(workspace);
-        return workspace;
+        var existing = await _repository.GetByIdAsync(id);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        existing.UpdateEntity(request);
+        await _repository.UpdateAsync(existing);
+        return existing.ToResponse();
     }
 
     public async Task DeleteAsync(int id)
