@@ -1,78 +1,29 @@
-
 using Application.DTOs;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/[controller]")]
-public class ReviewsController : ControllerBase
+public class ReviewsController(IReviewService service) : BaseApiController
 {
-    private readonly IReviewService _service;
-
-    public ReviewsController(IReviewService service)
-    {
-        _service = service;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var reviews = await _service.GetAllAsync();
-
-        return Ok(reviews);
-    }
+    public async Task<IActionResult> GetAll() =>
+        Handle(await service.GetAllAsync());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
-    {
-        var review = await _service.GetByIdAsync(id);
-
-        if (review == null)
-            return NotFound();
-
-        return Ok(review);
-    }
+    public async Task<IActionResult> GetById(int id) =>
+        Handle(await service.GetByIdAsync(id));
 
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateReviewRequest request)
-    {
-        var created = await _service.CreateAsync(request);
-
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = created.Id },
-            created
-        );
-    }
+    public async Task<IActionResult> Create(CreateReviewRequest request) =>
+        Handle(await service.CreateAsync(request));
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(
-        int id,
-        [FromBody] UpdateReviewRequest request)
-    {
-        if (id != request.Id)
-            return BadRequest("Route ID and request ID do not match.");
-
-        try
-        {
-            var updated = await _service.UpdateAsync(request);
-
-            return Ok(updated);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-    }
+    public async Task<IActionResult> Update(int id, UpdateReviewRequest request) =>
+        Handle(await service.UpdateAsync(id, request));
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        await _service.DeleteAsync(id);
-
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(int id) =>
+        Handle(await service.DeleteAsync(id));
 }

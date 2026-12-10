@@ -1,12 +1,19 @@
 using Application.DTOs;
+using ErrorOr;
 
 namespace Application.Interfaces;
 
 public interface IReviewService
 {
-    Task<ReviewResponse?> GetByIdAsync(int id);
-    Task<IEnumerable<ReviewResponse>> GetAllAsync();
-    Task<ReviewResponse> CreateAsync(CreateReviewRequest request);
-    Task<ReviewResponse> UpdateAsync(UpdateReviewRequest request);
-    Task DeleteAsync(int id);
+    Task<ErrorOr<List<ReviewResponse>>> GetAllAsync();
+
+    Task<ErrorOr<ReviewResponse>> GetByIdAsync(int id);
+
+    Task<ErrorOr<ReviewResponse>> CreateAsync(CreateReviewRequest request);
+
+    Task<ErrorOr<ReviewResponse>> UpdateAsync(
+        int id,
+        UpdateReviewRequest request);
+
+    Task<ErrorOr<Deleted>> DeleteAsync(int id);
 }

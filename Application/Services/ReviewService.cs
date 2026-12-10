@@ -1,8 +1,8 @@
-
 using Application.DTOs;
 using Application.Interfaces;
 using Application.Mappings;
 using Domain.Repositories;
+using ErrorOr;
 
 namespace Application.Services;
 
@@ -15,21 +15,29 @@ public class ReviewService : IReviewService
         _repository = repository;
     }
 
-    public async Task<ReviewResponse?> GetByIdAsync(int id)
-    {
-        var review = await _repository.GetByIdAsync(id);
-
-        return review?.ToResponse();
-    }
-
-    public async Task<IEnumerable<ReviewResponse>> GetAllAsync()
+    public async Task<ErrorOr<List<ReviewResponse>>> GetAllAsync()
     {
         var reviews = await _repository.GetAllAsync();
 
-        return reviews.Select(review => review.ToResponse());
+        return reviews
+            .Select(review => review.ToResponse())
+            .ToList();
     }
 
-    public async Task<ReviewResponse> CreateAsync(CreateReviewRequest request)
+    public async Task<ErrorOr<ReviewResponse>> GetByIdAsync(int id)
+    {
+        var review = await _repository.GetByIdAsync(id);
+
+        if (review is null)
+            return Error.NotFound(
+                "Review.NotFound",
+                $"Review with ID {id} was not found.");
+
+        return review.ToResponse();
+    }
+
+    public async Task<ErrorOr<ReviewResponse>> CreateAsync(
+        CreateReviewRequest request)
     {
         var review = request.ToEntity();
 
@@ -38,13 +46,16 @@ public class ReviewService : IReviewService
         return review.ToResponse();
     }
 
-    public async Task<ReviewResponse> UpdateAsync(UpdateReviewRequest request)
+    public async Task<ErrorOr<ReviewResponse>> UpdateAsync(
+        int id,
+        UpdateReviewRequest request)
     {
-        var review = await _repository.GetByIdAsync(request.Id);
+        var review = await _repository.GetByIdAsync(id);
 
-        if (review == null)
-            throw new KeyNotFoundException(
-                $"Review with ID {request.Id} was not found.");
+        if (review is null)
+            return Error.NotFound(
+                "Review.NotFound",
+                $"Review with ID {id} was not found.");
 
         review.UpdateEntity(request);
 
@@ -53,8 +64,17 @@ public class ReviewService : IReviewService
         return review.ToResponse();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task<ErrorOr<Deleted>> DeleteAsync(int id)
     {
+        var review = await _repository.GetByIdAsync(id);
+
+        if (review is null)
+            return Error.NotFound(
+                "Review.NotFound",
+                $"Review with ID {id} was not found.");
+
         await _repository.DeleteAsync(id);
+
+        return Result.Deleted;
     }
 }

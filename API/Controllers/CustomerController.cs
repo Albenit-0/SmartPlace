@@ -1,78 +1,29 @@
-
 using Application.DTOs;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/[controller]")]
-public class CustomersController : ControllerBase
+public class CustomersController(ICustomerService service) : BaseApiController
 {
-    private readonly ICustomerService _service;
-
-    public CustomersController(ICustomerService service)
-    {
-        _service = service;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var customers = await _service.GetAllAsync();
-
-        return Ok(customers);
-    }
+    public async Task<IActionResult> GetAll() =>
+        Handle(await service.GetAllAsync());
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
-    {
-        var customer = await _service.GetByIdAsync(id);
-
-        if (customer == null)
-            return NotFound();
-
-        return Ok(customer);
-    }
+    public async Task<IActionResult> GetById(int id) =>
+        Handle(await service.GetByIdAsync(id));
 
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateCustomerRequest request)
-    {
-        var created = await _service.CreateAsync(request);
-
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = created.Id },
-            created
-        );
-    }
+    public async Task<IActionResult> Create(CreateCustomerRequest request) =>
+        Handle(await service.CreateAsync(request));
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(
-        int id,
-        [FromBody] UpdateCustomerRequest request)
-    {
-        if (id != request.Id)
-            return BadRequest("Route ID and request ID do not match.");
-
-        try
-        {
-            var updated = await _service.UpdateAsync(request);
-
-            return Ok(updated);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-    }
+    public async Task<IActionResult> Update(int id, UpdateCustomerRequest request) =>
+        Handle(await service.UpdateAsync(id, request));
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        await _service.DeleteAsync(id);
-
-        return NoContent();
-    }
+    public async Task<IActionResult> Delete(int id) =>
+        Handle(await service.DeleteAsync(id));
 }

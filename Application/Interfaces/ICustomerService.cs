@@ -1,16 +1,19 @@
 using Application.DTOs;
+using ErrorOr;
 
 namespace Application.Interfaces;
 
 public interface ICustomerService
 {
-    Task<CustomerResponse?> GetByIdAsync(int id);
+    Task<ErrorOr<List<CustomerResponse>>> GetAllAsync();
 
-    Task<IEnumerable<CustomerResponse>> GetAllAsync();
+    Task<ErrorOr<CustomerResponse>> GetByIdAsync(int id);
 
-    Task<CustomerResponse> CreateAsync(CreateCustomerRequest request);
+    Task<ErrorOr<CustomerResponse>> CreateAsync(CreateCustomerRequest request);
 
-    Task<CustomerResponse> UpdateAsync(UpdateCustomerRequest request);
+    Task<ErrorOr<CustomerResponse>> UpdateAsync(
+        int id,
+        UpdateCustomerRequest request);
 
-    Task DeleteAsync(int id);
+    Task<ErrorOr<Deleted>> DeleteAsync(int id);
 }

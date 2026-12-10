@@ -1,8 +1,8 @@
-
 using Application.DTOs;
 using Application.Interfaces;
 using Application.Mappings;
 using Domain.Repositories;
+using ErrorOr;
 
 namespace Application.Services;
 
@@ -15,21 +15,29 @@ public class PaymentService : IPaymentService
         _repository = repository;
     }
 
-    public async Task<PaymentResponse?> GetByIdAsync(int id)
-    {
-        var payment = await _repository.GetByIdAsync(id);
-
-        return payment?.ToResponse();
-    }
-
-    public async Task<IEnumerable<PaymentResponse>> GetAllAsync()
+    public async Task<ErrorOr<List<PaymentResponse>>> GetAllAsync()
     {
         var payments = await _repository.GetAllAsync();
 
-        return payments.Select(payment => payment.ToResponse());
+        return payments
+            .Select(payment => payment.ToResponse())
+            .ToList();
     }
 
-    public async Task<PaymentResponse> CreateAsync(CreatePaymentRequest request)
+    public async Task<ErrorOr<PaymentResponse>> GetByIdAsync(int id)
+    {
+        var payment = await _repository.GetByIdAsync(id);
+
+        if (payment is null)
+            return Error.NotFound(
+                "Payment.NotFound",
+                $"Payment with ID {id} was not found.");
+
+        return payment.ToResponse();
+    }
+
+    public async Task<ErrorOr<PaymentResponse>> CreateAsync(
+        CreatePaymentRequest request)
     {
         var payment = request.ToEntity();
 
@@ -38,13 +46,16 @@ public class PaymentService : IPaymentService
         return payment.ToResponse();
     }
 
-    public async Task<PaymentResponse> UpdateAsync(UpdatePaymentRequest request)
+    public async Task<ErrorOr<PaymentResponse>> UpdateAsync(
+        int id,
+        UpdatePaymentRequest request)
     {
-        var payment = await _repository.GetByIdAsync(request.Id);
+        var payment = await _repository.GetByIdAsync(id);
 
-        if (payment == null)
-            throw new KeyNotFoundException(
-                $"Payment with ID {request.Id} was not found.");
+        if (payment is null)
+            return Error.NotFound(
+                "Payment.NotFound",
+                $"Payment with ID {id} was not found.");
 
         payment.UpdateEntity(request);
 
@@ -53,8 +64,17 @@ public class PaymentService : IPaymentService
         return payment.ToResponse();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task<ErrorOr<Deleted>> DeleteAsync(int id)
     {
+        var payment = await _repository.GetByIdAsync(id);
+
+        if (payment is null)
+            return Error.NotFound(
+                "Payment.NotFound",
+                $"Payment with ID {id} was not found.");
+
         await _repository.DeleteAsync(id);
+
+        return Result.Deleted;
     }
 }

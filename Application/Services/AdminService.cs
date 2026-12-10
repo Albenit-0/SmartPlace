@@ -1,8 +1,8 @@
-
 using Application.DTOs;
 using Application.Interfaces;
 using Application.Mappings;
 using Domain.Repositories;
+using ErrorOr;
 
 namespace Application.Services;
 
@@ -15,21 +15,28 @@ public class AdminService : IAdminService
         _repository = repository;
     }
 
-    public async Task<AdminResponse?> GetByIdAsync(int id)
+    public async Task<ErrorOr<AdminResponse>> GetByIdAsync(int id)
     {
         var admin = await _repository.GetByIdAsync(id);
 
-        return admin?.ToResponse();
+        if (admin is null)
+            return Error.NotFound(
+                "Admin.NotFound",
+                $"Admin with ID {id} was not found.");
+
+        return admin.ToResponse();
     }
 
-    public async Task<IEnumerable<AdminResponse>> GetAllAsync()
+    public async Task<ErrorOr<List<AdminResponse>>> GetAllAsync()
     {
         var admins = await _repository.GetAllAsync();
 
-        return admins.Select(admin => admin.ToResponse());
+        return admins
+            .Select(admin => admin.ToResponse())
+            .ToList();
     }
 
-    public async Task<AdminResponse> CreateAsync(CreateAdminRequest request)
+    public async Task<ErrorOr<AdminResponse>> CreateAsync(CreateAdminRequest request)
     {
         var admin = request.ToEntity();
 
@@ -38,13 +45,16 @@ public class AdminService : IAdminService
         return admin.ToResponse();
     }
 
-    public async Task<AdminResponse> UpdateAsync(UpdateAdminRequest request)
+    public async Task<ErrorOr<AdminResponse>> UpdateAsync(
+        int id,
+        UpdateAdminRequest request)
     {
-        var admin = await _repository.GetByIdAsync(request.Id);
+        var admin = await _repository.GetByIdAsync(id);
 
-        if (admin == null)
-            throw new KeyNotFoundException(
-                $"Admin with ID {request.Id} was not found.");
+        if (admin is null)
+            return Error.NotFound(
+                "Admin.NotFound",
+                $"Admin with ID {id} was not found.");
 
         admin.UpdateEntity(request);
 
@@ -53,8 +63,17 @@ public class AdminService : IAdminService
         return admin.ToResponse();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task<ErrorOr<Deleted>> DeleteAsync(int id)
     {
+        var admin = await _repository.GetByIdAsync(id);
+
+        if (admin is null)
+            return Error.NotFound(
+                "Admin.NotFound",
+                $"Admin with ID {id} was not found.");
+
         await _repository.DeleteAsync(id);
+
+        return Result.Deleted;
     }
 }

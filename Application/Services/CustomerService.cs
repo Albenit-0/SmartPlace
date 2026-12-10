@@ -2,6 +2,7 @@ using Application.DTOs;
 using Application.Interfaces;
 using Application.Mappings;
 using Domain.Repositories;
+using ErrorOr;
 
 namespace Application.Services;
 
@@ -14,21 +15,29 @@ public class CustomerService : ICustomerService
         _repository = repository;
     }
 
-    public async Task<CustomerResponse?> GetByIdAsync(int id)
-    {
-        var customer = await _repository.GetByIdAsync(id);
-
-        return customer?.ToResponse();
-    }
-
-    public async Task<IEnumerable<CustomerResponse>> GetAllAsync()
+    public async Task<ErrorOr<List<CustomerResponse>>> GetAllAsync()
     {
         var customers = await _repository.GetAllAsync();
 
-        return customers.Select(customer => customer.ToResponse());
+        return customers
+            .Select(customer => customer.ToResponse())
+            .ToList();
     }
 
-    public async Task<CustomerResponse> CreateAsync(CreateCustomerRequest request)
+    public async Task<ErrorOr<CustomerResponse>> GetByIdAsync(int id)
+    {
+        var customer = await _repository.GetByIdAsync(id);
+
+        if (customer is null)
+            return Error.NotFound(
+                "Customer.NotFound",
+                $"Customer with ID {id} was not found.");
+
+        return customer.ToResponse();
+    }
+
+    public async Task<ErrorOr<CustomerResponse>> CreateAsync(
+        CreateCustomerRequest request)
     {
         var customer = request.ToEntity();
 
@@ -37,13 +46,16 @@ public class CustomerService : ICustomerService
         return customer.ToResponse();
     }
 
-    public async Task<CustomerResponse> UpdateAsync(UpdateCustomerRequest request)
+    public async Task<ErrorOr<CustomerResponse>> UpdateAsync(
+        int id,
+        UpdateCustomerRequest request)
     {
-        var customer = await _repository.GetByIdAsync(request.Id);
+        var customer = await _repository.GetByIdAsync(id);
 
-        if (customer == null)
-            throw new KeyNotFoundException(
-                $"Customer with ID {request.Id} was not found.");
+        if (customer is null)
+            return Error.NotFound(
+                "Customer.NotFound",
+                $"Customer with ID {id} was not found.");
 
         customer.UpdateEntity(request);
 
@@ -52,8 +64,17 @@ public class CustomerService : ICustomerService
         return customer.ToResponse();
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task<ErrorOr<Deleted>> DeleteAsync(int id)
     {
+        var customer = await _repository.GetByIdAsync(id);
+
+        if (customer is null)
+            return Error.NotFound(
+                "Customer.NotFound",
+                $"Customer with ID {id} was not found.");
+
         await _repository.DeleteAsync(id);
+
+        return Result.Deleted;
     }
 }

@@ -1,13 +1,19 @@
 using Application.DTOs;
+using ErrorOr;
 
-namespace Application.Interfaces
+namespace Application.Interfaces;
+
+public interface IPaymentService
 {
-    public interface IPaymentService
-    {
-        Task<PaymentResponse?> GetByIdAsync(int id);
-        Task<IEnumerable<PaymentResponse>> GetAllAsync();
-        Task<PaymentResponse> CreateAsync(CreatePaymentRequest request);
-        Task<PaymentResponse> UpdateAsync(UpdatePaymentRequest request);
-        Task DeleteAsync(int id);
-    }
+    Task<ErrorOr<List<PaymentResponse>>> GetAllAsync();
+
+    Task<ErrorOr<PaymentResponse>> GetByIdAsync(int id);
+
+    Task<ErrorOr<PaymentResponse>> CreateAsync(CreatePaymentRequest request);
+
+    Task<ErrorOr<PaymentResponse>> UpdateAsync(
+        int id,
+        UpdatePaymentRequest request);
+
+    Task<ErrorOr<Deleted>> DeleteAsync(int id);
 }
