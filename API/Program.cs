@@ -1,39 +1,65 @@
-using Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
+using Application.DTOs;
+using Application.Mappings;
+using Domain.Repositories;
+using ErrorOr;
 
-var builder = WebApplication.CreateBuilder(args);
+namespace Application.Services;
 
-// Add services to the container.
-builder.Services.AddControllers();
-
-// Configure CORS
-builder.Services.AddCors(options =>
+public class FacilityService : IFacilityService
 {
-	options.AddPolicy("AllowFrontend", policy =>
-	{
-		policy.AllowAnyOrigin()
-			.AllowAnyMethod()
-			.AllowAnyHeader();
-	});
-});
+    private readonly IFacilityRepository _repository;
 
-// Configure DbContext
-var configuration = builder.Configuration;
-var connectionString = configuration.GetConnectionString("DefaultConnection");
+    public FacilityService(IFacilityRepository repository)
+    {
+        _repository = repository;
+    }
 
-Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
-Console.WriteLine($"Connection String: {connectionString}");
-if (!string.IsNullOrEmpty(connectionString))
-{
-	builder.Services.AddDbContext<SmartSpaceDbContext>(options =>
-		options.UseSqlServer(connectionString));
+    public async Task<ErrorOr<List<FacilityResponse>>> GetAllAsync()
+    {
+        var facilities = await _repository.GetAllAsync();
+        return facilities.Select(f => f.ToResponse()).ToList();
+    }
+
+    public async Task<ErrorOr<FacilityResponse>> GetByIdAsync(int id)
+    {
+        var facility = await _repository.GetByIdAsync(id);
+        if (facility is null)
+        {
+            return Error.NotFound("Facility.NotFound", $"Facility with ID {id} was not found.");
+        }
+
+        return facility.ToResponse();
+    }
+
+    public async Task<ErrorOr<FacilityResponse>> CreateAsync(CreateFacilityRequest request)
+    {
+        var facility = request.ToEntity();
+        await _repository.AddAsync(facility);
+        return facility.ToResponse();
+    }
+
+    public async Task<ErrorOr<FacilityResponse>> UpdateAsync(int id, UpdateFacilityRequest request)
+    {
+        var existing = await _repository.GetByIdAsync(id);
+        if (existing is null)
+        {
+            return Error.NotFound("Facility.NotFound", $"Facility with ID {id} was not found.");
+        }
+
+        existing.UpdateEntity(request);
+        await _repository.UpdateAsync(existing);
+        return existing.ToResponse();
+    }
+
+    public async Task<ErrorOr<Deleted>> DeleteAsync(int id)
+    {
+        var existing = await _repository.GetByIdAsync(id);
+        if (existing is null)
+        {
+            return Error.NotFound("Facility.NotFound", $"Facility with ID {id} was not found.");
+        }
+
+        await _repository.DeleteAsync(id);
+        return Result.Deleted;
+    }
 }
-
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-app.UseCors("AllowFrontend");
-app.MapControllers();
-
-app.Run();
