@@ -10,10 +10,12 @@ builder.Services.AddOpenApi();
 // Application Services (ErrorOr refactored)
 builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<ILocationService, LocationService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 // TODO: Keep/add your remaining services, repositories, and DbContext registrations here, e.g.:
 // builder.Services.AddScoped<IFacilityRepository, FacilityRepository>();
 // builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+// builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 
 var app = builder.Build();
 

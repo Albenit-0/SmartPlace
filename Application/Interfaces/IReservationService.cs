@@ -1,12 +1,13 @@
 using Application.DTOs;
+using ErrorOr;
 
 namespace Application.Interfaces;
 
 public interface IReservationService
 {
-    Task<ReservationResponse?> GetByIdAsync(int id);
-    Task<IEnumerable<ReservationResponse>> GetAllAsync();
-    Task<ReservationResponse> CreateAsync(CreateReservationRequest request);
-    Task<ReservationResponse?> UpdateAsync(int id, UpdateReservationRequest request);
-    Task DeleteAsync(int id);
+    Task<ErrorOr<List<ReservationResponse>>> GetAllAsync();
+    Task<ErrorOr<ReservationResponse>> GetByIdAsync(int id);
+    Task<ErrorOr<ReservationResponse>> CreateAsync(CreateReservationRequest request);
+    Task<ErrorOr<ReservationResponse>> UpdateAsync(int id, UpdateReservationRequest request);
+    Task<ErrorOr<Deleted>> DeleteAsync(int id);
 }
