@@ -1,35 +1,38 @@
-using Application.Interfaces;
-using Application.Services;
-using Domain.Repositories;
+using Application;
+using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Application Services (ErrorOr refactored)
-builder.Services.AddScoped<IFacilityService, FacilityService>();
-builder.Services.AddScoped<ILocationService, LocationService>();
-builder.Services.AddScoped<IReservationService, ReservationService>();
-builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
-builder.Services.AddScoped<IWorkspaceTypeService, WorkspaceTypeService>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
 
-// TODO: Keep/add your remaining services, repositories, and DbContext registrations here, e.g.:
-// builder.Services.AddScoped<IFacilityRepository, FacilityRepository>();
-// builder.Services.AddScoped<ILocationRepository, LocationRepository>();
-// builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
-// builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
-// builder.Services.AddScoped<IWorkspaceTypeRepository, WorkspaceTypeRepository>();
+// Dependency Injection
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+// Middleware
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowFrontend");
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
