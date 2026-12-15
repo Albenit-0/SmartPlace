@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [Route("api/[controller]")]
+[Route("api/workspacetypes")]
 public class WorkspaceTypeController : BaseApiController
 {
     private readonly IWorkspaceTypeService _workspaceTypeService;

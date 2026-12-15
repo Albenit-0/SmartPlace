@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [Route("api/[controller]")]
+[Route("api/reservations")]
 public class ReservationController : BaseApiController
 {
     private readonly IReservationService _reservationService;

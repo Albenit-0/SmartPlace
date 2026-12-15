@@ -124,7 +124,7 @@ export default function Reservations() {
               <tr key={res.id}>
                 <td>{res.id}</td>
                 <td>{workspace?.name || `Workspace ${res.workspaceId}`}</td>
-                <td>{customer?.name || `Customer ${res.customerId}`}</td>
+               <td>{customer?.fullName || `Customer ${res.customerId}`}</td>
                 <td>{res.startTime ? new Date(res.startTime).toLocaleString() : 'N/A'}</td>
                 <td>{res.endTime ? new Date(res.endTime).toLocaleString() : 'N/A'}</td>
                 <td>

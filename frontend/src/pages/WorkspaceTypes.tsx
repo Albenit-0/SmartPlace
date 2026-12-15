@@ -18,6 +18,7 @@ export default function WorkspaceTypes() {
       await api.post(endpoints.workspaceTypes, {
         name: formData.name,
         description: formData.description,
+        pricePerHour: Number(formData.price_per_hour),
       })
       setFormData({ name: '', description: '', price_per_hour: '' })
       setShowForm(false)

@@ -1,5 +1,7 @@
+
 export type Id = number;
 
+// Location
 export interface Location {
   id: Id;
   address?: string;
@@ -9,12 +11,14 @@ export interface Location {
   createdAt?: string;
 }
 
+// Workspace Type
 export interface WorkspaceType {
   id: Id;
   name: string;
   description?: string;
 }
 
+// Workspace
 export interface Workspace {
   id: Id;
   name?: string;
@@ -23,13 +27,35 @@ export interface Workspace {
   workspaceTypeId?: Id;
 }
 
+// Customer
 export interface Customer {
   id: Id;
-  name?: string;
-  email?: string;
-  phone?: string;
+  fullName: string;
+  email: string;
 }
 
+export interface CreateCustomerRequest {
+  fullName: string;
+  email: string;
+}
+
+// Payment
+export interface Payment {
+  id: Id;
+  amount: number;
+  status: string;
+  paymentMethod: string;
+  reservationId: Id;
+}
+
+export interface CreatePaymentRequest {
+  amount: number;
+  status?: string;
+  paymentMethod: string;
+  reservationId: Id;
+}
+
+// Reservation
 export interface Reservation {
   id: Id;
   workspaceId?: Id;
@@ -39,10 +65,23 @@ export interface Reservation {
   status?: string;
 }
 
-export interface Payment {
+// Admin
+export interface AdminResponse {
   id: Id;
-  amount?: number;
-  paymentDate?: string;
-  status?: string;
-  reservationId?: Id;
+  fullName: string;
+  email: string;
+  roleLevel: string;
+}
+
+export interface CreateAdminRequest {
+  fullName: string;
+  email: string;
+  roleLevel?: string;
+}
+
+// Person
+export interface CreatePersonRequest {
+  fullName: string;
+  email: string;
+  phone: string;
 }

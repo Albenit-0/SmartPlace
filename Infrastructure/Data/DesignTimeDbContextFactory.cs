@@ -9,24 +9,60 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<SmartSpace
 {
     public SmartSpaceDbContext CreateDbContext(string[] args)
     {
-        var basePath = Path.Combine(Directory.GetCurrentDirectory(), "..", "API");
+        var basePath = FindApiContentRoot();
+        var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+            ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
-        var configuration = new ConfigurationBuilder()
+        var configurationBuilder = new ConfigurationBuilder()
             .SetBasePath(basePath)
-            .AddJsonFile("appsettings.Development.json", optional: false)
-            .Build();
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false);
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrWhiteSpace(environment))
+        {
+            configurationBuilder.AddJsonFile(
+                $"appsettings.{environment}.json",
+                optional: true,
+                reloadOnChange: false);
+        }
+
+        var configuration = configurationBuilder.Build();
+
+        var connectionString = Environment.GetEnvironmentVariable(
+                "ConnectionStrings__DefaultConnection")
+            ?? configuration.GetConnectionString("DefaultConnection");
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' was not found in appsettings.Development.json.");
+                "Connection string 'DefaultConnection' was not found in the API configuration.");
         }
 
         var optionsBuilder = new DbContextOptionsBuilder<SmartSpaceDbContext>();
         optionsBuilder.UseSqlServer(connectionString);
 
         return new SmartSpaceDbContext(optionsBuilder.Options);
+    }
+
+    private static string FindApiContentRoot()
+    {
+        for (var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+             directory is not null;
+             directory = directory.Parent)
+        {
+            if (string.Equals(directory.Name, "API", StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(directory.FullName, "appsettings.json")))
+            {
+                return directory.FullName;
+            }
+
+            var apiContentRoot = Path.Combine(directory.FullName, "API");
+            if (File.Exists(Path.Combine(apiContentRoot, "appsettings.json")))
+            {
+                return apiContentRoot;
+            }
+        }
+
+        throw new DirectoryNotFoundException(
+            "Could not locate API/appsettings.json from the current directory.");
     }
 }
